@@ -1,0 +1,70 @@
+{
+  "camps": [
+    {
+      "id": "meadow",
+      "name": "北侧怪物营地",
+      "rect": {
+        "x": 78,
+        "y": 128,
+        "w": 410,
+        "h": 245
+      },
+      "style": {
+        "fill": "#355d36",
+        "border": "#9fcf86",
+        "label": "#f3f8ed"
+      },
+      "monster_template_id": "camp_guard",
+      "monster_count": 6,
+      "active": false,
+      "attack_override": 5,
+      "threat_override": 2,
+      "reward_gold": 18,
+      "reward_xp": 12
+    },
+    {
+      "id": "ruins",
+      "name": "东侧怪物营地",
+      "rect": {
+        "x": 1584,
+        "y": 132,
+        "w": 350,
+        "h": 260
+      },
+      "style": {
+        "fill": "#6c4230",
+        "border": "#d3a361",
+        "label": "#fff4dd"
+      },
+      "monster_template_id": "camp_guard",
+      "monster_count": 7,
+      "active": true,
+      "attack_override": 7,
+      "threat_override": 4,
+      "reward_gold": 32,
+      "reward_xp": 22
+    },
+    {
+      "id": "marsh",
+      "name": "西南怪物营地",
+      "rect": {
+        "x": 73,
+        "y": 1262,
+        "w": 445,
+        "h": 235
+      },
+      "style": {
+        "fill": "#3a6250",
+        "border": "#8dc9a7",
+        "label": "#edf8f1"
+      },
+      "monster_template_id": "nest_spawn",
+      "monster_count": 8,
+      "active": true,
+      "attack_override": 9,
+      "threat_override": 6,
+      "reward_gold": 48,
+      "reward_xp": 35
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "wild": {
+    "count": 22,
+    "respawn_seconds": 45,
+    "monster_template_ids": [
+      "wild_low",
+      "camp_guard"
+    ],
+    "camp_exclusion_radius": 305,
+    "zones": [
+      {
+        "id": "north_wild",
+        "name": "北侧野怪区",
+        "rect": {
+          "x": 622,
+          "y": 128,
+          "w": 850,
+          "h": 267
+        },
+        "count": 7
+      },
+      {
+        "id": "south_wild",
+        "name": "南侧野怪区",
+        "rect": {
+          "x": 583,
+          "y": 1237,
+          "w": 1372,
+          "h": 270
+        },
+        "count": 9
+      }
+    ],
+    "fixed_points": [
+      {
+        "id": "wild_watch_1",
+        "position": {
+          "x": 1030,
+          "y": 566
+        },
+        "monster_template_id": "wild_low"
+      },
+      {
+        "id": "wild_watch_2",
+        "position": {
+          "x": 420,
+          "y": 520
+        },
+        "monster_template_id": "wild_low"
+      }
+    ]
+  },
+  "nests": {
+    "spawn_interval": 60,
+    "max_nests": 5,
+    "strength_min": 1,
+    "strength_max": 3,
+    "max_monsters_bonus": 2,
+    "monster_template_id": "nest_spawn",
+    "monster_template_ids": [
+      "nest_spawn"
+    ],
+    "camp_exclusion_radius": 320,
+    "hp_base": 42,
+    "hp_per_strength": 34,
+    "attack_base": 4,
+    "attack_per_strength": 2,
+    "threat_base": 2,
+    "threat_per_strength": 2,
+    "preview_points": [
+      {
+        "id": "nest_hint_east",
+        "position": {
+          "x": 1320,
+          "y": 650
+        },
+        "strength": 2
+      },
+      {
+        "id": "nest_hint_west",
+        "position": {
+          "x": 575,
+          "y": 345
+        },
+        "strength": 1
+      }
+    ]
+  },
+  "fixed_points": []
+}

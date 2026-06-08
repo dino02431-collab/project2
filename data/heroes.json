@@ -1,0 +1,43 @@
+{
+  "heroes": [
+    {
+      "id": "lin",
+      "name": "林恩",
+      "hp": 90,
+      "mp": 42,
+      "attack": 12,
+      "risk_preference": 3,
+      "move_speed": 175,
+      "level": 1,
+      "xp_to_next": 25,
+      "level_up_hp": 12,
+      "level_up_attack": 2
+    },
+    {
+      "id": "mira",
+      "name": "米拉",
+      "hp": 72,
+      "mp": 62,
+      "attack": 10,
+      "risk_preference": 5,
+      "move_speed": 175,
+      "level": 1,
+      "xp_to_next": 25,
+      "level_up_hp": 9,
+      "level_up_attack": 2
+    },
+    {
+      "id": "dorn",
+      "name": "多恩",
+      "hp": 118,
+      "mp": 34,
+      "attack": 15,
+      "risk_preference": 7,
+      "move_speed": 175,
+      "level": 1,
+      "xp_to_next": 25,
+      "level_up_hp": 15,
+      "level_up_attack": 3
+    }
+  ]
+}

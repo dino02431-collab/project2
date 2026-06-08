@@ -1,0 +1,55 @@
+{
+  "templates": [
+    {
+      "id": "wild_low",
+      "name": "游荡兽",
+      "max_hp": 23,
+      "attack": 4.5,
+      "threat": 1,
+      "active": true,
+      "move_speed": 96,
+      "return_speed": 118,
+      "alert_base": 95,
+      "alert_per_threat": 8,
+      "hp_recovery_per_second": 0.04,
+      "reward_gold": 4,
+      "reward_xp": 5,
+      "respawn_seconds": 45,
+      "color": "#c77a29"
+    },
+    {
+      "id": "camp_guard",
+      "name": "营地守卫",
+      "max_hp": 38,
+      "attack": 7,
+      "threat": 4,
+      "active": true,
+      "move_speed": 96,
+      "return_speed": 118,
+      "alert_base": 95,
+      "alert_per_threat": 8,
+      "hp_recovery_per_second": 0.04,
+      "reward_gold": 10,
+      "reward_xp": 11,
+      "respawn_seconds": 30,
+      "color": "#d13b32"
+    },
+    {
+      "id": "nest_spawn",
+      "name": "巢穴生物",
+      "max_hp": 48,
+      "attack": 10,
+      "threat": 6,
+      "active": true,
+      "move_speed": 96,
+      "return_speed": 118,
+      "alert_base": 95,
+      "alert_per_threat": 8,
+      "hp_recovery_per_second": 0.04,
+      "reward_gold": 14,
+      "reward_xp": 15,
+      "respawn_seconds": 30,
+      "color": "#b4589c"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "buildings": {
+    "canteen": {
+      "name": "食堂",
+      "level": 1,
+      "max_level": 3,
+      "current_recipe_id": "bento",
+      "seats_by_level": [2, 3, 4]
+    },
+    "blacksmith": {
+      "name": "铁匠铺",
+      "level": 1,
+      "max_level": 3,
+      "service_slots_by_level": [1, 2, 3]
+    },
+    "supply": {
+      "name": "补给站",
+      "level": 1,
+      "max_level": 3,
+      "current_potion_id": "small_potion",
+      "service_slots_by_level": [1, 2, 3]
+    },
+    "tavern": {
+      "name": "酒馆",
+      "level": 1,
+      "max_level": 3
+    }
+  },
+  "recipes": [
+    {
+      "id": "bento",
+      "name": "便当",
+      "unlock_level": 1,
+      "price": 5,
+      "defense_buff_percent": 0.05,
+      "duration_seconds": 600,
+      "eat_seconds": 15
+    },
+    {
+      "id": "heart_bento",
+      "name": "爱心便当",
+      "unlock_level": 2,
+      "price": 15,
+      "defense_buff_percent": 0.1,
+      "duration_seconds": 600,
+      "eat_seconds": 15
+    },
+    {
+      "id": "drumstick_bento",
+      "name": "鸡腿便当",
+      "unlock_level": 3,
+      "price": 35,
+      "defense_buff_percent": 0.15,
+      "duration_seconds": 600,
+      "eat_seconds": 15
+    }
+  ],
+  "potions": [
+    {
+      "id": "small_potion",
+      "name": "小药水",
+      "unlock_level": 1,
+      "price": 2,
+      "heal": 20,
+      "cooldown": 15,
+      "stack_size": 5,
+      "craft_seconds": 5,
+      "craft_amount": 5
+    },
+    {
+      "id": "medium_potion",
+      "name": "中药水",
+      "unlock_level": 2,
+      "price": 4,
+      "heal": 30,
+      "cooldown": 15,
+      "stack_size": 5,
+      "craft_seconds": 5,
+      "craft_amount": 5
+    },
+    {
+      "id": "large_potion",
+      "name": "大药水",
+      "unlock_level": 3,
+      "price": 6,
+      "heal": 40,
+      "cooldown": 15,
+      "stack_size": 5,
+      "craft_seconds": 5,
+      "craft_amount": 5
+    }
+  ],
+  "equipment": [
+    {"id": "wood_weapon", "name": "木制武器", "tier": "wood", "unlock_level": 1, "slot": "weapon", "price": 10, "attack": 2, "defense": 0, "max_hp": 0},
+    {"id": "wood_offhand", "name": "木制副手", "tier": "wood", "unlock_level": 1, "slot": "offhand", "price": 10, "attack": 0, "defense": 2, "max_hp": 0},
+    {"id": "wood_helmet", "name": "木制头盔", "tier": "wood", "unlock_level": 1, "slot": "helmet", "price": 10, "attack": 0, "defense": 0, "max_hp": 6},
+    {"id": "wood_armor", "name": "木制衣服", "tier": "wood", "unlock_level": 1, "slot": "armor", "price": 10, "attack": 0, "defense": 1, "max_hp": 10},
+    {"id": "wood_gloves", "name": "木制手套", "tier": "wood", "unlock_level": 1, "slot": "gloves", "price": 10, "attack": 1, "defense": 0, "max_hp": 0},
+    {"id": "wood_belt", "name": "木制腰带", "tier": "wood", "unlock_level": 1, "slot": "belt", "price": 10, "attack": 0, "defense": 0, "max_hp": 5},
+    {"id": "wood_pants", "name": "木制裤子", "tier": "wood", "unlock_level": 1, "slot": "pants", "price": 10, "attack": 0, "defense": 1, "max_hp": 6},
+    {"id": "wood_trinket", "name": "木制饰品", "tier": "wood", "unlock_level": 1, "slot": "trinket", "price": 10, "attack": 1, "defense": 0, "max_hp": 3},
+    {"id": "wood_ring", "name": "木制戒指", "tier": "wood", "unlock_level": 1, "slot": "ring", "price": 10, "attack": 1, "defense": 0, "max_hp": 0},
+    {"id": "wood_amulet", "name": "木制护符", "tier": "wood", "unlock_level": 1, "slot": "amulet", "price": 10, "attack": 0, "defense": 1, "max_hp": 3},
+    {"id": "copper_weapon", "name": "铜制武器", "tier": "copper", "unlock_level": 2, "slot": "weapon", "price": 20, "attack": 4, "defense": 0, "max_hp": 0},
+    {"id": "copper_offhand", "name": "铜制副手", "tier": "copper", "unlock_level": 2, "slot": "offhand", "price": 20, "attack": 0, "defense": 4, "max_hp": 0},
+    {"id": "copper_helmet", "name": "铜制头盔", "tier": "copper", "unlock_level": 2, "slot": "helmet", "price": 20, "attack": 0, "defense": 0, "max_hp": 12},
+    {"id": "copper_armor", "name": "铜制衣服", "tier": "copper", "unlock_level": 2, "slot": "armor", "price": 20, "attack": 0, "defense": 2, "max_hp": 20},
+    {"id": "copper_gloves", "name": "铜制手套", "tier": "copper", "unlock_level": 2, "slot": "gloves", "price": 20, "attack": 2, "defense": 0, "max_hp": 0},
+    {"id": "copper_belt", "name": "铜制腰带", "tier": "copper", "unlock_level": 2, "slot": "belt", "price": 20, "attack": 0, "defense": 0, "max_hp": 10},
+    {"id": "copper_pants", "name": "铜制裤子", "tier": "copper", "unlock_level": 2, "slot": "pants", "price": 20, "attack": 0, "defense": 2, "max_hp": 12},
+    {"id": "copper_trinket", "name": "铜制饰品", "tier": "copper", "unlock_level": 2, "slot": "trinket", "price": 20, "attack": 2, "defense": 0, "max_hp": 6},
+    {"id": "copper_ring", "name": "铜制戒指", "tier": "copper", "unlock_level": 2, "slot": "ring", "price": 20, "attack": 2, "defense": 0, "max_hp": 0},
+    {"id": "copper_amulet", "name": "铜制护符", "tier": "copper", "unlock_level": 2, "slot": "amulet", "price": 20, "attack": 0, "defense": 2, "max_hp": 6},
+    {"id": "iron_weapon", "name": "铁制武器", "tier": "iron", "unlock_level": 3, "slot": "weapon", "price": 30, "attack": 6, "defense": 0, "max_hp": 0},
+    {"id": "iron_offhand", "name": "铁制副手", "tier": "iron", "unlock_level": 3, "slot": "offhand", "price": 30, "attack": 0, "defense": 6, "max_hp": 0},
+    {"id": "iron_helmet", "name": "铁制头盔", "tier": "iron", "unlock_level": 3, "slot": "helmet", "price": 30, "attack": 0, "defense": 0, "max_hp": 18},
+    {"id": "iron_armor", "name": "铁制衣服", "tier": "iron", "unlock_level": 3, "slot": "armor", "price": 30, "attack": 0, "defense": 3, "max_hp": 30},
+    {"id": "iron_gloves", "name": "铁制手套", "tier": "iron", "unlock_level": 3, "slot": "gloves", "price": 30, "attack": 3, "defense": 0, "max_hp": 0},
+    {"id": "iron_belt", "name": "铁制腰带", "tier": "iron", "unlock_level": 3, "slot": "belt", "price": 30, "attack": 0, "defense": 0, "max_hp": 15},
+    {"id": "iron_pants", "name": "铁制裤子", "tier": "iron", "unlock_level": 3, "slot": "pants", "price": 30, "attack": 0, "defense": 3, "max_hp": 18},
+    {"id": "iron_trinket", "name": "铁制饰品", "tier": "iron", "unlock_level": 3, "slot": "trinket", "price": 30, "attack": 3, "defense": 0, "max_hp": 9},
+    {"id": "iron_ring", "name": "铁制戒指", "tier": "iron", "unlock_level": 3, "slot": "ring", "price": 30, "attack": 3, "defense": 0, "max_hp": 0},
+    {"id": "iron_amulet", "name": "铁制护符", "tier": "iron", "unlock_level": 3, "slot": "amulet", "price": 30, "attack": 0, "defense": 3, "max_hp": 9}
+  ]
+}

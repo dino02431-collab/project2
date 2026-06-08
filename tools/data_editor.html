@@ -1,0 +1,2330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>野外战斗数据编辑器</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101214;
+      --panel: #171b1f;
+      --panel-2: #20262b;
+      --line: #333b43;
+      --line-soft: #252c32;
+      --text: #e8edf0;
+      --muted: #9aa7b1;
+      --accent: #72b7a8;
+      --accent-2: #e2bf69;
+      --danger: #ef7d73;
+      --ok: #76c990;
+      --input: #0d1012;
+      --focus: #8bd0c3;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    body {
+      overflow: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #222a30;
+      color: var(--text);
+      padding: 7px 11px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: #263138;
+    }
+
+    button.primary {
+      border-color: #568c82;
+      background: #1d3a38;
+    }
+
+    button.danger {
+      border-color: #844a4a;
+      background: #3a2020;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--input);
+      color: var(--text);
+      padding: 7px 8px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 2px rgba(139, 208, 195, 0.16);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 190px;
+      line-height: 1.45;
+      font-family: Consolas, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: 54px 1fr;
+      height: 100%;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border-bottom: 1px solid var(--line);
+      background: #121619;
+      padding: 9px 14px;
+    }
+
+    .toolbar-title {
+      margin-right: auto;
+      min-width: 180px;
+    }
+
+    .toolbar-title strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .toolbar-title span,
+    .status-line {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .shell {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 172px minmax(470px, 1fr) 410px;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: #121619;
+      padding: 12px;
+    }
+
+    .tab {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      text-align: left;
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+
+    .tab.active {
+      background: #20302f;
+      border-color: #38534e;
+      color: var(--text);
+    }
+
+    .main,
+    .side-panel {
+      min-height: 0;
+      overflow: auto;
+      padding: 14px;
+    }
+
+    .main {
+      background: var(--bg);
+    }
+
+    .side-panel {
+      border-left: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .section {
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .section:last-child {
+      border-bottom: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    h3 {
+      font-size: 13px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid.four {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    .record-layout {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 238px minmax(320px, 1fr);
+      gap: 14px;
+    }
+
+    .record-list {
+      min-height: 0;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+
+    .record-list-head,
+    .list-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .record-list-head {
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .list-row {
+      width: 100%;
+      min-height: 46px;
+      border-left: 0;
+      border-right: 0;
+      border-top: 0;
+      border-radius: 0;
+      background: transparent;
+      text-align: left;
+    }
+
+    .list-row.active {
+      background: #20302f;
+      color: var(--text);
+    }
+
+    .list-row span {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .list-row small {
+      color: var(--muted);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .canvas-wrap {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #0d1012;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+      background: #0c100f;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 12px;
+    }
+
+    .key {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 3px;
+      flex: 0 0 auto;
+    }
+
+    .validation {
+      min-height: 120px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #0d1012;
+      padding: 10px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .validation.ok {
+      border-color: #345a42;
+      color: var(--ok);
+    }
+
+    .validation.bad {
+      border-color: #693b38;
+      color: var(--danger);
+    }
+
+    .validation ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .json-tools {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-block;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 1100px) {
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        min-height: 100%;
+        height: auto;
+      }
+
+      .toolbar {
+        flex-wrap: wrap;
+        height: auto;
+      }
+
+      .shell {
+        grid-template-columns: 132px 1fr;
+      }
+
+      .side-panel {
+        grid-column: 1 / -1;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .record-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <div class="toolbar-title">
+        <strong>野外战斗数据编辑器</strong>
+        <span>本地 JSON 调参工具</span>
+      </div>
+      <input id="fileInput" class="hidden" type="file" accept="application/json,.json" multiple>
+      <button id="importBtn" type="button">导入 JSON</button>
+      <button id="chooseDataDirBtn" type="button">选择 data 目录</button>
+      <button id="writeCurrentBtn" type="button">写入当前页</button>
+      <button id="writeAllBtn" type="button" class="primary">写入 data 目录</button>
+      <button id="exportCurrentBtn" type="button">导出当前页</button>
+      <button id="exportAllBtn" type="button">导出全部</button>
+      <button id="validateBtn" type="button">校验数据</button>
+      <span id="dirtyState" class="status-line">已载入默认数据</span>
+    </header>
+
+    <div class="shell">
+      <nav class="sidebar" id="tabs"></nav>
+      <main class="main" id="mainPanel"></main>
+      <aside class="side-panel">
+        <section class="section">
+          <div class="section-head">
+            <h2>地图预览</h2>
+            <span id="previewScope" class="pill">世界</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="mapCanvas" width="820" height="580"></canvas>
+            <div class="legend">
+              <div class="key"><span class="swatch" style="background:#163f58"></span>营地 / 安全半径</div>
+              <div class="key"><span class="swatch" style="background:#5d8249"></span>怪物营地矩形</div>
+              <div class="key"><span class="swatch" style="background:#d49a45"></span>野怪点 / 野怪区</div>
+              <div class="key"><span class="swatch" style="background:#b4589c"></span>巢穴预览点</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>地图编辑说明</h2>
+          </div>
+          <ol class="guide-list">
+            <li>在“世界”页调地图边界、营地坐标、安全半径、视野和迷雾格子。</li>
+            <li>在“怪物营地”页调每个营地的 x/y/w/h，右侧预览会同步显示矩形。</li>
+            <li>在“刷新”页调野怪区、固定野怪点和巢穴预览点的位置。</li>
+            <li>世界页可拖动营地中心点；怪物营地页可拖动矩形移动，也可拖边 / 拖角缩放。</li>
+            <li>刷新页可拖动野怪区域、固定野怪点和巢穴点；拖动野怪点和巢穴点会同步左侧数值。</li>
+            <li>改完先点“校验数据”，再点“选择 data 目录”授权项目 data 目录，之后可直接“写入 data 目录”。</li>
+            <li>如果浏览器不支持直接写入文件，就继续使用“导出全部”下载 JSON 后手动覆盖。</li>
+          </ol>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h2>数据校验</h2>
+            <button id="runSelfCheckBtn" type="button">自检</button>
+          </div>
+          <div id="validationPanel" class="validation">还没有运行校验。</div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    const DATASETS = ["world", "heroes", "monsters", "camps", "spawns"];
+    const TAB_LABELS = {
+      world: "世界",
+      heroes: "英雄",
+      monsters: "怪物",
+      camps: "怪物营地",
+      spawns: "刷新"
+    };
+
+    const FIELD_LABELS = {
+      id: "ID",
+      name: "名称",
+      hp: "HP",
+      mp: "MP",
+      attack: "攻击力",
+      risk_preference: "胆量 / 风险偏好",
+      move_speed: "移动速度",
+      level: "等级",
+      xp_to_next: "升级所需经验",
+      level_up_hp: "每级增加 HP",
+      level_up_attack: "每级增加攻击",
+      max_hp: "最大 HP",
+      threat: "威胁等级",
+      active: "主动怪",
+      return_speed: "回出生点速度",
+      alert_base: "基础警戒距离",
+      alert_per_threat: "每威胁增加警戒",
+      hp_recovery_per_second: "脱战回血 / 秒",
+      reward_gold: "金币奖励",
+      reward_xp: "经验奖励",
+      respawn_seconds: "刷新秒数",
+      color: "颜色",
+      monster_template_id: "怪物模板",
+      monster_count: "怪物数量",
+      attack_override: "营地攻击力",
+      threat_override: "营地威胁等级",
+      fill: "填充色",
+      border: "边框色",
+      label: "文字色",
+      count: "数量",
+      strength: "强度",
+      x: "X 坐标",
+      y: "Y 坐标",
+      w: "宽度",
+      h: "高度"
+    };
+
+    const SPAWN_KIND_LABELS = {
+      wild_zone: "野怪区域",
+      wild_point: "固定野怪点",
+      nest_point: "巢穴预览点"
+    };
+
+    const DEFAULT_DATA = Object.freeze({
+      world: {
+        map_rect: { x: 24, y: 92, w: 1540, h: 940 },
+        base_position: { x: 794, y: 562 },
+        camp_safe_radius: 230,
+        vision_radius: 105,
+        fog_cell_size: 56,
+        engage_distance: 42,
+        kill_reward_share_radius: 120,
+        disengage_to_respawn_seconds: 10,
+        group_respawn_seconds: 30,
+        recovery_duration: 34,
+        recovery_hp_per_second: 0.03,
+        nest_spawn_interval: 60,
+        max_nests: 5,
+        wild_monster_count: 22,
+        wild_monster_respawn_seconds: 45,
+        camp_buildings: [
+          { name: "调度桌", offset: { x: -34, y: -26 }, size: { w: 70, h: 50 }, color: "#486b9e" },
+          { name: "酒馆", offset: { x: -166, y: -80 }, size: { w: 92, h: 58 }, color: "#8c512e" },
+          { name: "铁匠铺", offset: { x: 78, y: -84 }, size: { w: 102, h: 62 }, color: "#6b6b75" },
+          { name: "休息室", offset: { x: -154, y: 54 }, size: { w: 100, h: 58 }, color: "#2e756b" },
+          { name: "补给站", offset: { x: 72, y: 58 }, size: { w: 104, h: 56 }, color: "#756e30" }
+        ]
+      },
+      heroes: [
+        { id: "lin", name: "林恩", hp: 90, mp: 42, attack: 12, risk_preference: 3, move_speed: 175, level: 1, xp_to_next: 25, level_up_hp: 12, level_up_attack: 2 },
+        { id: "mira", name: "米拉", hp: 72, mp: 62, attack: 10, risk_preference: 5, move_speed: 175, level: 1, xp_to_next: 25, level_up_hp: 9, level_up_attack: 2 },
+        { id: "dorn", name: "多恩", hp: 118, mp: 34, attack: 15, risk_preference: 7, move_speed: 175, level: 1, xp_to_next: 25, level_up_hp: 15, level_up_attack: 3 }
+      ],
+      monsters: [
+        { id: "wild_low", name: "游荡兽", max_hp: 23, attack: 4.5, threat: 1, active: true, move_speed: 96, return_speed: 118, alert_base: 95, alert_per_threat: 8, hp_recovery_per_second: 0.04, reward_gold: 4, reward_xp: 5, respawn_seconds: 45, color: "#c77a29" },
+        { id: "camp_guard", name: "营地守卫", max_hp: 38, attack: 7, threat: 4, active: true, move_speed: 96, return_speed: 118, alert_base: 95, alert_per_threat: 8, hp_recovery_per_second: 0.04, reward_gold: 10, reward_xp: 11, respawn_seconds: 30, color: "#d13b32" },
+        { id: "nest_spawn", name: "巢穴生物", max_hp: 48, attack: 10, threat: 6, active: true, move_speed: 96, return_speed: 118, alert_base: 95, alert_per_threat: 8, hp_recovery_per_second: 0.04, reward_gold: 14, reward_xp: 15, respawn_seconds: 30, color: "#b4589c" }
+      ],
+      camps: [
+        { id: "meadow", name: "北侧怪物营地", rect: { x: 78, y: 128, w: 410, h: 245 }, style: { fill: "#355d36", border: "#9fcf86", label: "#f3f8ed" }, monster_template_id: "camp_guard", monster_count: 6, active: false, attack_override: 5, threat_override: 2, reward_gold: 18, reward_xp: 12 },
+        { id: "ruins", name: "东侧怪物营地", rect: { x: 1168, y: 138, w: 350, h: 260 }, style: { fill: "#6c4230", border: "#d3a361", label: "#fff4dd" }, monster_template_id: "camp_guard", monster_count: 7, active: true, attack_override: 7, threat_override: 4, reward_gold: 32, reward_xp: 22 },
+        { id: "marsh", name: "西南怪物营地", rect: { x: 86, y: 762, w: 445, h: 235 }, style: { fill: "#3a6250", border: "#8dc9a7", label: "#edf8f1" }, monster_template_id: "nest_spawn", monster_count: 8, active: true, attack_override: 9, threat_override: 6, reward_gold: 48, reward_xp: 35 }
+      ],
+      spawns: {
+        wild: {
+          count: 22,
+          respawn_seconds: 45,
+          allowed_monster_template_ids: ["wild_low", "camp_guard"],
+          exclusion_radius_from_base: 305,
+          exclusion_radius_from_camps: 45,
+          zones: [
+            { id: "north_wild", name: "北侧野怪区", rect: { x: 520, y: 122, w: 510, h: 250 }, count: 7 },
+            { id: "south_wild", name: "南侧野怪区", rect: { x: 545, y: 720, w: 700, h: 270 }, count: 9 }
+          ],
+          fixed_points: [
+            { id: "wild_watch_1", position: { x: 1030, y: 566 }, monster_template_id: "wild_low" },
+            { id: "wild_watch_2", position: { x: 420, y: 520 }, monster_template_id: "wild_low" }
+          ]
+        },
+        nests: {
+          spawn_interval: 60,
+          max_count: 5,
+          strength_min: 1,
+          strength_max: 3,
+          monster_template_ids: ["nest_spawn"],
+          hp_base: 42,
+          hp_per_strength: 34,
+          attack_base: 4,
+          attack_per_strength: 2,
+          threat_base: 2,
+          threat_per_strength: 2,
+          max_monsters_bonus: 2,
+          exclusion_radius_from_base: 320,
+          camp_exclusion_radius: 90,
+          preview_points: [
+            { id: "nest_hint_east", position: { x: 1320, y: 650 }, strength: 2 },
+            { id: "nest_hint_west", position: { x: 575, y: 345 }, strength: 1 }
+          ]
+        }
+      }
+    });
+
+    const NUMBER_FIELDS = new Set([
+      "hp", "mp", "attack", "risk_preference", "move_speed", "level", "xp_to_next",
+      "level_up_hp", "level_up_attack", "max_hp", "threat", "return_speed", "alert_base",
+      "alert_per_threat", "hp_recovery_per_second", "reward_gold", "reward_xp",
+      "respawn_seconds", "monster_count", "attack_override", "threat_override",
+      "count", "spawn_interval", "max_count", "strength_min", "strength_max", "hp_base",
+      "hp_per_strength", "attack_base", "attack_per_strength", "threat_base",
+      "threat_per_strength", "max_monsters_bonus", "exclusion_radius_from_base",
+      "exclusion_radius_from_camps", "camp_exclusion_radius"
+    ]);
+
+    const POSITIVE_NUMBER_FIELDS = new Set([
+      "hp", "mp", "attack", "move_speed", "xp_to_next", "level_up_hp", "level_up_attack",
+      "max_hp", "return_speed", "alert_base", "alert_per_threat", "hp_recovery_per_second",
+      "respawn_seconds", "spawn_interval", "hp_base", "hp_per_strength", "attack_base",
+      "attack_per_strength", "threat_base", "threat_per_strength", "exclusion_radius_from_base",
+      "camp_exclusion_radius", "camp_safe_radius", "vision_radius", "fog_cell_size",
+      "engage_distance", "kill_reward_share_radius", "disengage_to_respawn_seconds",
+      "group_respawn_seconds", "recovery_duration", "recovery_hp_per_second",
+      "nest_spawn_interval", "wild_monster_respawn_seconds"
+    ]);
+
+    const INTEGER_FIELDS = new Set([
+      "level", "risk_preference", "threat", "monster_count", "reward_gold", "reward_xp",
+      "count", "max_nests", "wild_monster_count", "max_count", "strength_min",
+      "strength_max", "max_monsters_bonus"
+    ]);
+
+    const DRAG_HIT_RADIUS = 12;
+    const RECT_HANDLE_RADIUS = 9;
+    const MIN_DRAG_RECT_SIZE = 28;
+
+    let state = clone(DEFAULT_DATA);
+    let currentTab = "world";
+    let selectedIndex = { heroes: 0, monsters: 0, camps: 0 };
+    let selectedSpawnKind = "wild_zone";
+    let selectedSpawnIndex = 0;
+    let dirty = false;
+    let draggingMapObject = null;
+    let dataDirectoryHandle = null;
+
+    const el = {
+      tabs: document.getElementById("tabs"),
+      main: document.getElementById("mainPanel"),
+      fileInput: document.getElementById("fileInput"),
+      importBtn: document.getElementById("importBtn"),
+      chooseDataDirBtn: document.getElementById("chooseDataDirBtn"),
+      writeCurrentBtn: document.getElementById("writeCurrentBtn"),
+      writeAllBtn: document.getElementById("writeAllBtn"),
+      exportCurrentBtn: document.getElementById("exportCurrentBtn"),
+      exportAllBtn: document.getElementById("exportAllBtn"),
+      validateBtn: document.getElementById("validateBtn"),
+      runSelfCheckBtn: document.getElementById("runSelfCheckBtn"),
+      dirtyState: document.getElementById("dirtyState"),
+      validationPanel: document.getElementById("validationPanel"),
+      previewScope: document.getElementById("previewScope"),
+      canvas: document.getElementById("mapCanvas")
+    };
+    const ctx = el.canvas.getContext("2d");
+
+    function clone(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function pretty(value) {
+      return JSON.stringify(value, null, 2);
+    }
+
+    function setDirty(value) {
+      dirty = value;
+      el.dirtyState.textContent = dirty ? "浏览器里有未导出的修改" : "当前无未导出修改";
+    }
+
+    function parseNumber(value, fallback) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : fallback;
+    }
+
+    function getDataset(tab = currentTab) {
+      return state[tab];
+    }
+
+    function getRecords(tab = currentTab) {
+      const value = getDataset(tab);
+      return Array.isArray(value) ? value : [];
+    }
+
+    function activeRecord(tab = currentTab) {
+      const records = getRecords(tab);
+      if (records.length === 0) {
+        return null;
+      }
+      const idx = Math.min(selectedIndex[tab] || 0, records.length - 1);
+      selectedIndex[tab] = idx;
+      return records[idx];
+    }
+
+    function markAndRender() {
+      setDirty(true);
+      render();
+    }
+
+    function updateAtPath(root, path, value) {
+      let target = root;
+      for (let i = 0; i < path.length - 1; i += 1) {
+        target = target[path[i]];
+      }
+      target[path[path.length - 1]] = value;
+    }
+
+    function valueAtPath(root, path) {
+      return path.reduce((acc, key) => acc == null ? undefined : acc[key], root);
+    }
+
+    function labelFor(key) {
+      return FIELD_LABELS[key] || key;
+    }
+
+    function inputControl(label, value, onChange, options = {}) {
+      const wrap = document.createElement("label");
+      wrap.textContent = label;
+      let input;
+      if (options.type === "select") {
+        input = document.createElement("select");
+        for (const option of options.options || []) {
+          const opt = document.createElement("option");
+          opt.value = option.value;
+          opt.textContent = option.label;
+          input.appendChild(opt);
+        }
+        input.value = String(value);
+      } else if (options.type === "checkbox") {
+        input = document.createElement("select");
+        for (const pair of [["true", "是"], ["false", "否"]]) {
+          const opt = document.createElement("option");
+          opt.value = pair[0];
+          opt.textContent = pair[1];
+          input.appendChild(opt);
+        }
+        input.value = value ? "true" : "false";
+      } else {
+        input = document.createElement("input");
+        input.type = options.type || (typeof value === "number" ? "number" : "text");
+        if (input.type === "number") {
+          input.step = options.step || "any";
+        }
+        input.value = value == null ? "" : String(value);
+      }
+      input.addEventListener("change", () => {
+        let next = input.value;
+        if (options.type === "checkbox") {
+          next = input.value === "true";
+        } else if (input.type === "number") {
+          next = parseNumber(input.value, value);
+        }
+        onChange(next);
+        setDirty(true);
+        render();
+      });
+      wrap.appendChild(input);
+      return wrap;
+    }
+
+    function pathNumberField(label, root, path) {
+      return inputControl(label, valueAtPath(root, path), (next) => updateAtPath(root, path, next), { type: "number" });
+    }
+
+    function makeSection(title) {
+      const section = document.createElement("section");
+      section.className = "section";
+      const head = document.createElement("div");
+      head.className = "section-head";
+      const h = document.createElement("h2");
+      h.textContent = title;
+      head.appendChild(h);
+      section.appendChild(head);
+      return section;
+    }
+
+    function makeGrid(className = "grid") {
+      const grid = document.createElement("div");
+      grid.className = className;
+      return grid;
+    }
+
+    function renderTabs() {
+      el.tabs.textContent = "";
+      for (const tab of DATASETS) {
+        const button = document.createElement("button");
+        button.className = "tab" + (tab === currentTab ? " active" : "");
+        button.type = "button";
+        const label = document.createElement("span");
+        label.textContent = TAB_LABELS[tab];
+        const count = document.createElement("small");
+        const data = state[tab];
+        count.textContent = Array.isArray(data) ? data.length : "1";
+        button.append(label, count);
+        button.addEventListener("click", () => {
+          currentTab = tab;
+          render();
+        });
+        el.tabs.appendChild(button);
+      }
+    }
+
+    function render() {
+      renderTabs();
+      el.main.textContent = "";
+      el.previewScope.textContent = TAB_LABELS[currentTab];
+      if (currentTab === "world") {
+        renderWorld();
+      } else if (currentTab === "spawns") {
+        renderSpawns();
+      } else {
+        renderRecordEditor(currentTab);
+      }
+      drawMapPreview();
+    }
+
+    function renderWorld() {
+      const world = state.world;
+      const section = makeSection("世界参数");
+      const grid = makeGrid("grid three");
+      [
+        ["地图 X", ["map_rect", "x"]], ["地图 Y", ["map_rect", "y"]],
+        ["地图宽度", ["map_rect", "w"]], ["地图高度", ["map_rect", "h"]],
+        ["营地 X", ["base_position", "x"]], ["营地 Y", ["base_position", "y"]],
+        ["营地安全半径", ["camp_safe_radius"]],
+        ["英雄视野半径", ["vision_radius"]],
+        ["迷雾格子尺寸", ["fog_cell_size"]],
+        ["接战距离", ["engage_distance"]],
+        ["击杀共享奖励半径", ["kill_reward_share_radius"]],
+        ["脱战判定秒数", ["disengage_to_respawn_seconds"]],
+        ["整组复活秒数", ["group_respawn_seconds"]],
+        ["复活恢复时长", ["recovery_duration"]],
+        ["每秒恢复 HP 比例", ["recovery_hp_per_second"]],
+        ["巢穴生成间隔", ["nest_spawn_interval"]],
+        ["巢穴最大数量", ["max_nests"]],
+        ["野怪总数", ["wild_monster_count"]],
+        ["野怪刷新秒数", ["wild_monster_respawn_seconds"]]
+      ].forEach(([label, path]) => grid.appendChild(pathNumberField(label, world, path)));
+      section.appendChild(grid);
+      el.main.appendChild(section);
+
+      const buildings = makeSection("营地建筑 JSON");
+      buildings.querySelector(".section-head").appendChild(makeApplyJsonButton(world.camp_buildings, (next) => {
+        world.camp_buildings = Array.isArray(next) ? next : world.camp_buildings;
+      }));
+      buildings.appendChild(makeJsonTextarea(world.camp_buildings, (next) => {
+        if (!Array.isArray(next)) {
+          throw new Error("营地建筑 JSON 必须是数组。");
+        }
+        world.camp_buildings = next;
+      }));
+      el.main.appendChild(buildings);
+
+      renderJsonSection("world", state.world);
+    }
+
+    function renderRecordEditor(tab) {
+      const records = getRecords(tab);
+      const layout = document.createElement("div");
+      layout.className = "record-layout";
+      layout.appendChild(renderRecordList(tab));
+
+      const detail = document.createElement("div");
+      detail.className = "section";
+      const record = activeRecord(tab);
+      if (!record) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "还没有记录。";
+        detail.appendChild(empty);
+      } else {
+        const head = document.createElement("div");
+        head.className = "section-head";
+        const title = document.createElement("h2");
+        title.textContent = record.name || record.id || "当前记录";
+        head.appendChild(title);
+        detail.appendChild(head);
+        detail.appendChild(renderRecordForm(tab, record));
+      }
+
+      layout.appendChild(detail);
+      el.main.appendChild(layout);
+      renderJsonSection(tab, records);
+    }
+
+    function renderRecordList(tab) {
+      const records = getRecords(tab);
+      const box = document.createElement("div");
+      const list = document.createElement("div");
+      list.className = "record-list";
+      const head = document.createElement("div");
+      head.className = "record-list-head";
+      head.innerHTML = "<span>记录</span><span>ID</span>";
+      list.appendChild(head);
+      records.forEach((record, index) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "list-row" + (index === selectedIndex[tab] ? " active" : "");
+        const label = document.createElement("span");
+        label.textContent = record.name || record.id || "未命名";
+        const id = document.createElement("small");
+        id.textContent = record.id || "缺少 ID";
+        row.append(label, id);
+        row.addEventListener("click", () => {
+          selectedIndex[tab] = index;
+          render();
+        });
+        list.appendChild(row);
+      });
+      box.appendChild(list);
+
+      const buttons = document.createElement("div");
+      buttons.className = "button-row";
+      const add = document.createElement("button");
+      add.type = "button";
+      add.textContent = "新增";
+      add.addEventListener("click", () => addRecord(tab));
+      const duplicate = document.createElement("button");
+      duplicate.type = "button";
+      duplicate.textContent = "复制";
+      duplicate.disabled = records.length === 0;
+      duplicate.addEventListener("click", () => duplicateRecord(tab));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "danger";
+      remove.textContent = "删除";
+      remove.disabled = records.length === 0;
+      remove.addEventListener("click", () => removeRecord(tab));
+      buttons.append(add, duplicate, remove);
+      box.appendChild(buttons);
+      return box;
+    }
+
+    function addRecord(tab) {
+      const templates = {
+        heroes: { id: uniqueId("hero", state.heroes), name: "新英雄", hp: 80, mp: 40, attack: 10, risk_preference: 4, move_speed: 175, level: 1, xp_to_next: 25, level_up_hp: 10, level_up_attack: 2 },
+        monsters: { id: uniqueId("monster", state.monsters), name: "新怪物", max_hp: 30, attack: 6, threat: 2, active: true, move_speed: 96, return_speed: 118, alert_base: 95, alert_per_threat: 8, hp_recovery_per_second: 0.04, reward_gold: 6, reward_xp: 7, respawn_seconds: 30, color: "#d13b32" },
+        camps: { id: uniqueId("camp", state.camps), name: "新怪物营地", rect: { x: 600, y: 400, w: 220, h: 150 }, style: { fill: "#355d36", border: "#9fcf86", label: "#f3f8ed" }, monster_template_id: monsterOptions()[0].value, monster_count: 4, active: true, attack_override: 6, threat_override: 3, reward_gold: 18, reward_xp: 12 }
+      };
+      state[tab].push(templates[tab]);
+      selectedIndex[tab] = state[tab].length - 1;
+      markAndRender();
+    }
+
+    function duplicateRecord(tab) {
+      const record = activeRecord(tab);
+      if (!record) {
+        return;
+      }
+      const copy = clone(record);
+      copy.id = uniqueId(`${record.id || tab}_copy`, state[tab]);
+      copy.name = `${record.name || record.id || "记录"} 副本`;
+      state[tab].push(copy);
+      selectedIndex[tab] = state[tab].length - 1;
+      markAndRender();
+    }
+
+    function removeRecord(tab) {
+      const records = getRecords(tab);
+      records.splice(selectedIndex[tab] || 0, 1);
+      selectedIndex[tab] = Math.max(0, Math.min(selectedIndex[tab] || 0, records.length - 1));
+      markAndRender();
+    }
+
+    function uniqueId(prefix, records) {
+      const existing = new Set((records || []).map((record) => record.id));
+      let index = 1;
+      let candidate = `${prefix}_${index}`;
+      while (existing.has(candidate)) {
+        index += 1;
+        candidate = `${prefix}_${index}`;
+      }
+      return candidate;
+    }
+
+    function monsterOptions() {
+      const options = state.monsters.map((monster) => ({
+        value: monster.id,
+        label: `${monster.id} - ${monster.name || "未命名"}`
+      }));
+      return options.length ? options : [{ value: "", label: "还没有怪物模板" }];
+    }
+
+    function renderRecordForm(tab, record) {
+      if (tab === "camps") {
+        return renderCampForm(record);
+      }
+      const grid = makeGrid("grid three");
+      Object.keys(record).forEach((key) => {
+        const value = record[key];
+        if (typeof value === "boolean") {
+          grid.appendChild(inputControl(labelFor(key), value, (next) => { record[key] = next; }, { type: "checkbox" }));
+        } else if (key === "color") {
+          grid.appendChild(inputControl(labelFor(key), value, (next) => { record[key] = next; }, { type: "color" }));
+        } else if (typeof value === "number" || NUMBER_FIELDS.has(key)) {
+          grid.appendChild(inputControl(labelFor(key), value, (next) => { record[key] = next; }, { type: "number" }));
+        } else {
+          grid.appendChild(inputControl(labelFor(key), value, (next) => { record[key] = next; }));
+        }
+      });
+      return grid;
+    }
+
+    function renderCampForm(record) {
+      const wrap = document.createElement("div");
+      const basic = makeGrid("grid three");
+      basic.append(
+        inputControl("ID", record.id, (next) => { record.id = next; }),
+        inputControl("名称", record.name, (next) => { record.name = next; }),
+        inputControl("怪物模板", record.monster_template_id, (next) => { record.monster_template_id = next; }, { type: "select", options: monsterOptions() }),
+        inputControl("怪物数量", record.monster_count, (next) => { record.monster_count = next; }, { type: "number" }),
+        inputControl("主动怪", record.active, (next) => { record.active = next; }, { type: "checkbox" }),
+        inputControl("营地攻击力", record.attack_override, (next) => { record.attack_override = next; }, { type: "number" }),
+        inputControl("营地威胁等级", record.threat_override, (next) => { record.threat_override = next; }, { type: "number" }),
+        inputControl("金币奖励", record.reward_gold, (next) => { record.reward_gold = next; }, { type: "number" }),
+        inputControl("经验奖励", record.reward_xp, (next) => { record.reward_xp = next; }, { type: "number" })
+      );
+      wrap.appendChild(basic);
+
+      const rect = makeSection("营地矩形");
+      const rectGrid = makeGrid("grid four");
+      rectGrid.append(
+        pathNumberField("X 坐标", record, ["rect", "x"]),
+        pathNumberField("Y 坐标", record, ["rect", "y"]),
+        pathNumberField("宽度", record, ["rect", "w"]),
+        pathNumberField("高度", record, ["rect", "h"])
+      );
+      rect.appendChild(rectGrid);
+      wrap.appendChild(rect);
+
+      const style = makeSection("区域样式");
+      const styleGrid = makeGrid("grid three");
+      ["fill", "border", "label"].forEach((key) => {
+        styleGrid.appendChild(inputControl(labelFor(key), record.style[key], (next) => { record.style[key] = next; }, { type: "color" }));
+      });
+      style.appendChild(styleGrid);
+      wrap.appendChild(style);
+      return wrap;
+    }
+
+    function renderSpawns() {
+      const spawns = state.spawns;
+      const controls = makeSection("刷新规则");
+      const grid = makeGrid("grid three");
+      [
+        ["野怪总数", ["wild", "count"]],
+        ["野怪刷新秒数", ["wild", "respawn_seconds"]],
+        ["野怪避开营地半径", ["wild", "exclusion_radius_from_base"]],
+        ["野怪避开怪物营地半径", ["wild", "exclusion_radius_from_camps"]],
+        ["巢穴生成间隔", ["nests", "spawn_interval"]],
+        ["巢穴最大数量", ["nests", "max_count"]],
+        ["巢穴强度下限", ["nests", "strength_min"]],
+        ["巢穴强度上限", ["nests", "strength_max"]],
+        ["巢穴基础 HP", ["nests", "hp_base"]],
+        ["每强度增加 HP", ["nests", "hp_per_strength"]],
+        ["巢穴避开怪物营地半径", ["nests", "camp_exclusion_radius"]]
+      ].forEach(([label, path]) => grid.appendChild(pathNumberField(label, spawns, path)));
+      controls.appendChild(grid);
+      el.main.appendChild(controls);
+
+      const lists = document.createElement("div");
+      lists.className = "record-layout";
+      lists.appendChild(renderSpawnList());
+      lists.appendChild(renderSpawnDetail());
+      el.main.appendChild(lists);
+
+      renderJsonSection("spawns", state.spawns);
+    }
+
+    function renderSpawnList() {
+      const box = document.createElement("div");
+      const list = document.createElement("div");
+      list.className = "record-list";
+      const head = document.createElement("div");
+      head.className = "record-list-head";
+      head.innerHTML = "<span>地图项</span><span>类型</span>";
+      list.appendChild(head);
+      spawnRows().forEach((row, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "list-row" + (row.kind === selectedSpawnKind && row.index === selectedSpawnIndex ? " active" : "");
+        const label = document.createElement("span");
+        label.textContent = row.item.name || row.item.id || "未命名";
+        const kind = document.createElement("small");
+        kind.textContent = SPAWN_KIND_LABELS[row.kind] || row.kind;
+        button.append(label, kind);
+        button.addEventListener("click", () => {
+          selectedSpawnKind = row.kind;
+          selectedSpawnIndex = row.index;
+          render();
+        });
+        list.appendChild(button);
+      });
+      box.appendChild(list);
+      const buttons = document.createElement("div");
+      buttons.className = "button-row";
+      [
+        ["新增野怪区域", () => addSpawnItem("wild_zone")],
+        ["新增固定野怪点", () => addSpawnItem("wild_point")],
+        ["新增巢穴预览点", () => addSpawnItem("nest_point")],
+        ["删除", removeSpawnItem, "danger"]
+      ].forEach(([label, fn, kind]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = label;
+        if (kind) {
+          btn.className = kind;
+        }
+        btn.addEventListener("click", fn);
+        buttons.appendChild(btn);
+      });
+      box.appendChild(buttons);
+      return box;
+    }
+
+    function spawnRows() {
+      const rows = [];
+      state.spawns.wild.zones.forEach((item, index) => rows.push({ kind: "wild_zone", index, item }));
+      state.spawns.wild.fixed_points.forEach((item, index) => rows.push({ kind: "wild_point", index, item }));
+      state.spawns.nests.preview_points.forEach((item, index) => rows.push({ kind: "nest_point", index, item }));
+      return rows;
+    }
+
+    function selectedSpawnItem() {
+      if (selectedSpawnKind === "wild_zone") {
+        return state.spawns.wild.zones[selectedSpawnIndex] || null;
+      }
+      if (selectedSpawnKind === "wild_point") {
+        return state.spawns.wild.fixed_points[selectedSpawnIndex] || null;
+      }
+      return state.spawns.nests.preview_points[selectedSpawnIndex] || null;
+    }
+
+    function renderSpawnDetail() {
+      const detail = document.createElement("div");
+      detail.className = "section";
+      const item = selectedSpawnItem();
+      if (!item) {
+        detail.textContent = "还没有选择刷新地图项。";
+        return detail;
+      }
+      const head = document.createElement("div");
+      head.className = "section-head";
+      const title = document.createElement("h2");
+      title.textContent = item.name || item.id || selectedSpawnKind;
+      head.appendChild(title);
+      detail.appendChild(head);
+
+      const grid = makeGrid("grid three");
+      grid.appendChild(inputControl("ID", item.id, (next) => { item.id = next; }));
+      if ("name" in item) {
+        grid.appendChild(inputControl("名称", item.name, (next) => { item.name = next; }));
+      }
+      if (selectedSpawnKind === "wild_zone") {
+        grid.append(
+          pathNumberField("X 坐标", item, ["rect", "x"]),
+          pathNumberField("Y 坐标", item, ["rect", "y"]),
+          pathNumberField("宽度", item, ["rect", "w"]),
+          pathNumberField("高度", item, ["rect", "h"]),
+          inputControl("数量", item.count, (next) => { item.count = next; }, { type: "number" })
+        );
+      } else {
+        grid.append(
+          pathNumberField("X 坐标", item, ["position", "x"]),
+          pathNumberField("Y 坐标", item, ["position", "y"])
+        );
+        if (selectedSpawnKind === "wild_point") {
+          grid.appendChild(inputControl("怪物模板", item.monster_template_id, (next) => { item.monster_template_id = next; }, { type: "select", options: monsterOptions() }));
+        } else {
+          grid.appendChild(inputControl("强度", item.strength, (next) => { item.strength = next; }, { type: "number" }));
+        }
+      }
+      detail.appendChild(grid);
+      return detail;
+    }
+
+    function addSpawnItem(kind) {
+      if (kind === "wild_zone") {
+        state.spawns.wild.zones.push({ id: uniqueId("wild_zone", state.spawns.wild.zones), name: "新野怪区域", rect: { x: 650, y: 450, w: 250, h: 160 }, count: 4 });
+        selectedSpawnIndex = state.spawns.wild.zones.length - 1;
+      } else if (kind === "wild_point") {
+        state.spawns.wild.fixed_points.push({ id: uniqueId("wild_point", state.spawns.wild.fixed_points), position: { x: 680, y: 520 }, monster_template_id: monsterOptions()[0].value });
+        selectedSpawnIndex = state.spawns.wild.fixed_points.length - 1;
+      } else {
+        state.spawns.nests.preview_points.push({ id: uniqueId("nest_hint", state.spawns.nests.preview_points), position: { x: 920, y: 680 }, strength: 1 });
+        selectedSpawnIndex = state.spawns.nests.preview_points.length - 1;
+      }
+      selectedSpawnKind = kind;
+      markAndRender();
+    }
+
+    function removeSpawnItem() {
+      if (selectedSpawnKind === "wild_zone") {
+        state.spawns.wild.zones.splice(selectedSpawnIndex, 1);
+      } else if (selectedSpawnKind === "wild_point") {
+        state.spawns.wild.fixed_points.splice(selectedSpawnIndex, 1);
+      } else {
+        state.spawns.nests.preview_points.splice(selectedSpawnIndex, 1);
+      }
+      selectedSpawnIndex = 0;
+      markAndRender();
+    }
+
+    function renderJsonSection(tab, value) {
+      const section = makeSection(`${TAB_LABELS[tab]} JSON`);
+      section.querySelector(".section-head").appendChild(makeApplyJsonButton(value, (next) => {
+        state[tab] = next;
+      }));
+      section.appendChild(makeJsonTextarea(value, (next) => {
+        state[tab] = next;
+      }, `${tab}Json`));
+      el.main.appendChild(section);
+    }
+
+    function makeApplyJsonButton() {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "应用 JSON";
+      button.addEventListener("click", () => {
+        const textarea = button.closest(".section").querySelector("textarea");
+        try {
+          const next = JSON.parse(textarea.value);
+          const apply = textarea._applyJson;
+          apply(next);
+          setDirty(true);
+          render();
+      } catch (error) {
+          showValidation([`JSON 解析错误：${error.message}`]);
+      }
+      });
+      return button;
+    }
+
+    function makeJsonTextarea(value, onApply, id) {
+      const textarea = document.createElement("textarea");
+      if (id) {
+        textarea.id = id;
+      }
+      textarea.spellcheck = false;
+      textarea.value = pretty(value);
+      textarea._applyJson = onApply;
+      return textarea;
+    }
+
+    function inferDatasetName(fileName, parsed) {
+      const lower = fileName.toLowerCase();
+      for (const key of DATASETS) {
+        if (lower.includes(key)) {
+          return key;
+        }
+      }
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const keys = Object.keys(parsed);
+        if (DATASETS.every((key) => keys.includes(key))) {
+          return "bundle";
+        }
+        for (const key of DATASETS) {
+          if (keys.includes(key) && keys.length === 1) {
+            return key;
+          }
+        }
+      }
+      return currentTab;
+    }
+
+    async function importFiles(files) {
+      const messages = [];
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const dataset = inferDatasetName(file.name, parsed);
+          if (dataset === "bundle") {
+            for (const key of DATASETS) {
+              state[key] = parsed[key];
+            }
+            messages.push(`已从 ${file.name} 导入完整数据包。`);
+          } else if (parsed && typeof parsed === "object" && Object.keys(parsed).length === 1 && parsed[dataset] !== undefined) {
+            state[dataset] = parsed[dataset];
+            messages.push(`已从 ${file.name} 导入${TAB_LABELS[dataset]}。`);
+          } else {
+            state[dataset] = parsed;
+            messages.push(`已从 ${file.name} 导入${TAB_LABELS[dataset]}。`);
+          }
+        } catch (error) {
+          messages.push(`${file.name} 导入失败：${error.message}`);
+        }
+      }
+      setDirty(true);
+      render();
+      showValidation(messages);
+    }
+
+    async function importJson(files) {
+      return importFiles(files);
+    }
+
+    function downloadJson(fileName, value) {
+      const blob = new Blob([pretty(value) + "\n"], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function serializeDataset(dataset) {
+      if (dataset === "heroes") {
+        return { heroes: state.heroes };
+      }
+      if (dataset === "monsters") {
+        return { templates: state.monsters };
+      }
+      if (dataset === "camps") {
+        return { camps: state.camps };
+      }
+      if (dataset === "spawns") {
+        const wild = state.spawns.wild || {};
+        const nests = state.spawns.nests || {};
+        const nestTemplateIds = nests.monster_template_ids || [];
+        return {
+          wild: {
+            count: wild.count,
+            respawn_seconds: wild.respawn_seconds,
+            monster_template_ids: wild.allowed_monster_template_ids || wild.monster_template_ids || [],
+            camp_exclusion_radius: wild.exclusion_radius_from_base || wild.camp_exclusion_radius || 305,
+            zones: wild.zones || [],
+            fixed_points: wild.fixed_points || []
+          },
+          nests: {
+            spawn_interval: nests.spawn_interval,
+            max_nests: nests.max_count || nests.max_nests,
+            strength_min: nests.strength_min,
+            strength_max: nests.strength_max,
+            max_monsters_bonus: nests.max_monsters_bonus,
+            monster_template_id: nests.monster_template_id || nestTemplateIds[0] || "nest_spawn",
+            monster_template_ids: nestTemplateIds,
+            camp_exclusion_radius: nests.exclusion_radius_from_base || nests.camp_exclusion_radius || 320,
+            hp_base: nests.hp_base,
+            hp_per_strength: nests.hp_per_strength,
+            attack_base: nests.attack_base,
+            attack_per_strength: nests.attack_per_strength,
+            threat_base: nests.threat_base,
+            threat_per_strength: nests.threat_per_strength,
+            preview_points: nests.preview_points || []
+          },
+          fixed_points: state.spawns.fixed_points || []
+        };
+      }
+      if (dataset === "world") {
+        const world = clone(state.world);
+        world.camp_buildings = (world.camp_buildings || []).map((building) => ({
+          ...building,
+          size: building.size && building.size.w !== undefined ? { x: building.size.w, y: building.size.h } : building.size
+        }));
+        return world;
+      }
+      return state[dataset];
+    }
+
+    function exportCurrent() {
+      const errors = validateAllData(state);
+      if (errors.length > 0) {
+        showValidation(errors);
+        return;
+      }
+      downloadJson(`${currentTab}.json`, serializeDataset(currentTab));
+      showValidation([`已导出 ${currentTab}.json。`], true);
+    }
+
+    function exportAll() {
+      const errors = validateAllData(state);
+      if (errors.length > 0) {
+        showValidation(errors);
+        return;
+      }
+      DATASETS.forEach((dataset) => downloadJson(`${dataset}.json`, serializeDataset(dataset)));
+      showValidation(["已导出 world.json、heroes.json、monsters.json、camps.json、spawns.json。"], true);
+    }
+
+    async function chooseDataDirectory() {
+      if (!("showDirectoryPicker" in window)) {
+        showValidation(["浏览器不支持直接写入文件。请用 Chrome/Edge 打开本编辑器，或继续使用“导出全部”下载 JSON。"]);
+        return null;
+      }
+      try {
+        dataDirectoryHandle = await window.showDirectoryPicker({
+          id: "wilderness-combat-data",
+          mode: "readwrite",
+          startIn: "documents"
+        });
+        showValidation([`已选择目录：${dataDirectoryHandle.name}。现在可以直接写入 data 目录。`], true);
+        return dataDirectoryHandle;
+      } catch (error) {
+        if (error && error.name === "AbortError") {
+          showValidation(["已取消选择 data 目录。"]);
+        } else {
+          showValidation([`选择 data 目录失败：${error.message}`]);
+        }
+        return null;
+      }
+    }
+
+    async function ensureDataDirectoryHandle() {
+      if (dataDirectoryHandle) {
+        return dataDirectoryHandle;
+      }
+      return chooseDataDirectory();
+    }
+
+    async function writeCurrentToDataDirectory() {
+      const errors = validateAllData(state);
+      if (errors.length > 0) {
+        showValidation(errors);
+        return false;
+      }
+      const directory = await ensureDataDirectoryHandle();
+      if (!directory) {
+        return false;
+      }
+      try {
+        await writeJsonFileToDirectory(directory, `${currentTab}.json`, serializeDataset(currentTab));
+        setDirty(false);
+        showValidation([`已写入 ${currentTab}.json 到已选择的 data 目录。`], true);
+        return true;
+      } catch (error) {
+        showValidation([`写入 ${currentTab}.json 失败：${error.message}`]);
+        return false;
+      }
+    }
+
+    async function writeAllToDataDirectory() {
+      const errors = validateAllData(state);
+      if (errors.length > 0) {
+        showValidation(errors);
+        return false;
+      }
+      const directory = await ensureDataDirectoryHandle();
+      if (!directory) {
+        return false;
+      }
+      try {
+        for (const dataset of DATASETS) {
+          await writeJsonFileToDirectory(directory, `${dataset}.json`, serializeDataset(dataset));
+        }
+        setDirty(false);
+        showValidation(["已写入 world.json、heroes.json、monsters.json、camps.json、spawns.json 到已选择的 data 目录。"], true);
+        return true;
+      } catch (error) {
+        showValidation([`写入 data 目录失败：${error.message}`]);
+        return false;
+      }
+    }
+
+    async function writeJsonFileToDirectory(directory, fileName, value) {
+      const fileHandle = await directory.getFileHandle(fileName, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(pretty(value) + "\n");
+      await writable.close();
+    }
+
+    function showValidation(messages, ok = false) {
+      el.validationPanel.className = "validation " + (ok || messages.length === 0 ? "ok" : "bad");
+      if (messages.length === 0) {
+        el.validationPanel.textContent = "校验通过。";
+        return;
+      }
+      const ul = document.createElement("ul");
+      for (const message of messages) {
+        const li = document.createElement("li");
+        li.textContent = message;
+        ul.appendChild(li);
+      }
+      el.validationPanel.textContent = ok ? "通过" : "需要处理";
+      el.validationPanel.appendChild(ul);
+    }
+
+    function validateAllData(data) {
+      const errors = [];
+      validateIdsUnique(data.heroes, "heroes", errors);
+      validateIdsUnique(data.monsters, "monsters", errors);
+      validateIdsUnique(data.camps, "camps", errors);
+      validateIdsUnique(data.spawns?.wild?.zones || [], "spawns.wild.zones", errors);
+      validateIdsUnique(data.spawns?.wild?.fixed_points || [], "spawns.wild.fixed_points", errors);
+      validateIdsUnique(data.spawns?.nests?.preview_points || [], "spawns.nests.preview_points", errors);
+      validateWorld(data.world, errors);
+      validateRecords(data.heroes, "heroes", errors);
+      validateRecords(data.monsters, "monsters", errors);
+      validateCamps(data.camps, data.monsters, data.world, errors);
+      validateSpawns(data.spawns, data.monsters, data.world, errors);
+      return errors;
+    }
+
+    function validateData(data = state) {
+      return validateAllData(data);
+    }
+
+    function validateMonsterReferences(data = state) {
+      const errors = [];
+      validateCamps(data.camps, data.monsters, data.world, errors);
+      validateSpawns(data.spawns, data.monsters, data.world, errors);
+      return errors;
+    }
+
+    function validateIdsUnique(records, label, errors) {
+      if (!Array.isArray(records)) {
+        errors.push(`${label} 必须是数组。`);
+        return;
+      }
+      const seen = new Set();
+      records.forEach((record, index) => {
+        const id = String(record?.id || "").trim();
+        if (!id) {
+          errors.push(`${label}[${index}] 缺少 id。`);
+        } else if (seen.has(id)) {
+          errors.push(`${label} 的 id "${id}" 重复。`);
+        }
+        seen.add(id);
+      });
+    }
+
+    function validateUniqueIds(records, label, errors) {
+      return validateIdsUnique(records, label, errors);
+    }
+
+    function validatePositiveNumber(value, label, errors, allowZero = false) {
+      if (typeof value !== "number" || !Number.isFinite(value) || (allowZero ? value < 0 : value <= 0)) {
+        errors.push(`${label} 必须是${allowZero ? "非负" : "正"}数。`);
+      }
+    }
+
+    function validateInteger(value, label, errors, allowZero = false) {
+      if (!Number.isInteger(value) || (allowZero ? value < 0 : value <= 0)) {
+        errors.push(`${label} 必须是${allowZero ? "非负" : "正"}整数。`);
+      }
+    }
+
+    function validateRect(rect, label, world, errors) {
+      if (!rect || typeof rect !== "object") {
+        errors.push(`${label} 缺少矩形 rect。`);
+        return;
+      }
+      ["x", "y", "w", "h"].forEach((key) => validatePositiveNumber(rect[key], `${label}.rect.${key}`, errors, key === "x" || key === "y"));
+      if (rect.w <= 0 || rect.h <= 0) {
+        errors.push(`${label} 的矩形宽高必须为正数。`);
+      }
+      if (world && world.map_rect) {
+        const endX = rect.x + rect.w;
+        const endY = rect.y + rect.h;
+        if (rect.x < world.map_rect.x || rect.y < world.map_rect.y || endX > world.map_rect.x + world.map_rect.w || endY > world.map_rect.y + world.map_rect.h) {
+          errors.push(`${label} 的矩形必须留在地图边界内。`);
+        }
+      }
+    }
+
+    function validatePoint(point, label, world, errors) {
+      if (!point || typeof point !== "object") {
+        errors.push(`${label} 缺少坐标 position。`);
+        return;
+      }
+      validatePositiveNumber(point.x, `${label}.x`, errors, true);
+      validatePositiveNumber(point.y, `${label}.y`, errors, true);
+      if (!isPointInsideMap(point, world)) {
+        errors.push(`${label} 必须留在地图边界内。`);
+      }
+    }
+
+    function validatePointInMap(point, world = state.world) {
+      return isPointInsideMap(point, world);
+    }
+
+    function isPointInsideMap(point, world = state.world) {
+      const rect = world?.map_rect;
+      if (!rect) {
+        return false;
+      }
+      return point.x >= rect.x && point.x <= rect.x + rect.w && point.y >= rect.y && point.y <= rect.y + rect.h;
+    }
+
+    function validateWorld(world, errors) {
+      if (!world || typeof world !== "object") {
+        errors.push("world 必须是对象。");
+        return;
+      }
+      validateRect(world.map_rect, "world.map_rect", null, errors);
+      validatePoint(world.base_position, "world.base_position", world, errors);
+      [
+        "camp_safe_radius", "vision_radius", "fog_cell_size", "engage_distance",
+        "kill_reward_share_radius", "disengage_to_respawn_seconds",
+        "group_respawn_seconds", "recovery_duration", "recovery_hp_per_second",
+        "nest_spawn_interval", "wild_monster_respawn_seconds"
+      ].forEach((key) => validatePositiveNumber(world[key], `world.${key}`, errors));
+      validateInteger(world.max_nests, "world.max_nests", errors);
+      validateInteger(world.wild_monster_count, "world.wild_monster_count", errors, true);
+      if (!Array.isArray(world.camp_buildings)) {
+        errors.push("world.camp_buildings 必须是数组。");
+      }
+    }
+
+    function validateRecords(records, label, errors) {
+      if (!Array.isArray(records)) {
+        return;
+      }
+      records.forEach((record, index) => {
+        Object.entries(record).forEach(([key, value]) => {
+          const path = `${label}[${index}].${key}`;
+          if (POSITIVE_NUMBER_FIELDS.has(key)) {
+            validatePositiveNumber(value, path, errors);
+          } else if (INTEGER_FIELDS.has(key)) {
+            validateInteger(value, path, errors, key === "reward_gold" || key === "reward_xp" || key === "count");
+          }
+        });
+      });
+    }
+
+    function validateCamps(camps, monsters, world, errors) {
+      if (!Array.isArray(camps)) {
+        errors.push("camps 必须是数组。");
+        return;
+      }
+      const monsterIds = new Set((monsters || []).map((monster) => monster.id));
+      camps.forEach((camp, index) => {
+        const label = `camps[${index}]`;
+        validateRect(camp.rect, label, world, errors);
+        if (!monsterIds.has(camp.monster_template_id)) {
+          errors.push(`${label}.monster_template_id "${camp.monster_template_id}" 在怪物模板里不存在。`);
+        }
+        validateInteger(camp.monster_count, `${label}.monster_count`, errors, true);
+        validatePositiveNumber(camp.attack_override, `${label}.attack_override`, errors);
+        validateInteger(camp.threat_override, `${label}.threat_override`, errors);
+        validateInteger(camp.reward_gold, `${label}.reward_gold`, errors, true);
+        validateInteger(camp.reward_xp, `${label}.reward_xp`, errors, true);
+      });
+    }
+
+    function validateSpawns(spawns, monsters, world, errors) {
+      if (!spawns || typeof spawns !== "object") {
+        errors.push("spawns 必须是对象。");
+        return;
+      }
+      const monsterIds = new Set((monsters || []).map((monster) => monster.id));
+      const wild = spawns.wild || {};
+      const nests = spawns.nests || {};
+      validateInteger(wild.count, "spawns.wild.count", errors, true);
+      validatePositiveNumber(wild.respawn_seconds, "spawns.wild.respawn_seconds", errors);
+      validatePositiveNumber(wild.exclusion_radius_from_base, "spawns.wild.exclusion_radius_from_base", errors);
+      validatePositiveNumber(wild.exclusion_radius_from_camps, "spawns.wild.exclusion_radius_from_camps", errors, true);
+      (wild.allowed_monster_template_ids || []).forEach((id) => {
+        if (!monsterIds.has(id)) {
+          errors.push(`spawns.wild.allowed_monster_template_ids 引用了不存在的怪物 "${id}"。`);
+        }
+      });
+      (wild.zones || []).forEach((zone, index) => {
+        validateRect(zone.rect, `spawns.wild.zones[${index}]`, world, errors);
+        validateInteger(zone.count, `spawns.wild.zones[${index}].count`, errors, true);
+      });
+      (wild.fixed_points || []).forEach((point, index) => {
+        validatePoint(point.position, `spawns.wild.fixed_points[${index}].position`, world, errors);
+        if (!monsterIds.has(point.monster_template_id)) {
+          errors.push(`spawns.wild.fixed_points[${index}] 引用了不存在的怪物 "${point.monster_template_id}"。`);
+        }
+      });
+      validatePositiveNumber(nests.spawn_interval, "spawns.nests.spawn_interval", errors);
+      validateInteger(nests.max_count, "spawns.nests.max_count", errors, true);
+      validateInteger(nests.strength_min, "spawns.nests.strength_min", errors);
+      validateInteger(nests.strength_max, "spawns.nests.strength_max", errors);
+      if (nests.strength_max < nests.strength_min) {
+        errors.push("spawns.nests.strength_max 必须大于等于 strength_min。");
+      }
+      validatePositiveNumber(nests.camp_exclusion_radius, "spawns.nests.camp_exclusion_radius", errors);
+      (nests.monster_template_ids || []).forEach((id) => {
+        if (!monsterIds.has(id)) {
+          errors.push(`spawns.nests.monster_template_ids 引用了不存在的怪物 "${id}"。`);
+        }
+      });
+      (nests.preview_points || []).forEach((point, index) => {
+        validatePoint(point.position, `spawns.nests.preview_points[${index}].position`, world, errors);
+        validateInteger(point.strength, `spawns.nests.preview_points[${index}].strength`, errors);
+      });
+    }
+
+    function drawMapPreview() {
+      const width = el.canvas.width;
+      const height = el.canvas.height;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#0c100f";
+      ctx.fillRect(0, 0, width, height);
+      const map = state.world.map_rect;
+      if (!map || map.w <= 0 || map.h <= 0) {
+        return;
+      }
+      const fit = previewTransform(map, width, height);
+      drawMapBounds(map, fit);
+      drawFogGrid(map, fit);
+      drawCampSafeArea(fit);
+      drawCampBuildings(fit);
+      drawCampRects(fit);
+      drawSpawnZones(fit);
+      drawSpawnPoints(fit);
+      drawNestPoints(fit);
+    }
+
+    function previewTransform(map, width, height) {
+      const pad = 26;
+      const scale = Math.min((width - pad * 2) / map.w, (height - pad * 2) / map.h);
+      return {
+        scale,
+        ox: (width - map.w * scale) / 2 - map.x * scale,
+        oy: (height - map.h * scale) / 2 - map.y * scale
+      };
+    }
+
+    function toCanvas(point, fit) {
+      return { x: point.x * fit.scale + fit.ox, y: point.y * fit.scale + fit.oy };
+    }
+
+    function rectToCanvas(rect, fit) {
+      const p = toCanvas({ x: rect.x, y: rect.y }, fit);
+      return { x: p.x, y: p.y, w: rect.w * fit.scale, h: rect.h * fit.scale };
+    }
+
+    function drawMapBounds(map, fit) {
+      const rect = rectToCanvas(map, fit);
+      ctx.fillStyle = "#111815";
+      ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+      ctx.strokeStyle = "#5f6e61";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+      ctx.fillStyle = "#9aa7b1";
+      ctx.font = "12px Segoe UI";
+      ctx.fillText(`地图 ${map.x},${map.y} ${map.w}x${map.h}`, rect.x + 8, rect.y + 18);
+    }
+
+    function drawFogGrid(map, fit) {
+      const cell = state.world.fog_cell_size || 56;
+      ctx.strokeStyle = "rgba(120,140,124,0.12)";
+      ctx.lineWidth = 1;
+      for (let x = map.x; x <= map.x + map.w; x += cell) {
+        const a = toCanvas({ x, y: map.y }, fit);
+        const b = toCanvas({ x, y: map.y + map.h }, fit);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      for (let y = map.y; y <= map.y + map.h; y += cell) {
+        const a = toCanvas({ x: map.x, y }, fit);
+        const b = toCanvas({ x: map.x + map.w, y }, fit);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
+
+    function drawCampSafeArea(fit) {
+      const base = toCanvas(state.world.base_position, fit);
+      const safeRadius = state.world.camp_safe_radius * fit.scale;
+      ctx.fillStyle = "rgba(40, 109, 144, 0.22)";
+      ctx.strokeStyle = "rgba(111, 185, 222, 0.7)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(base.x, base.y, safeRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#6db9de";
+      ctx.beginPath();
+      ctx.arc(base.x, base.y, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f0f7fb";
+      ctx.font = "13px Segoe UI";
+      ctx.fillText("营地", base.x + 12, base.y - 10);
+      if (currentTab === "world") {
+        drawPointSelection(base);
+      }
+    }
+
+    function drawCampBuildings(fit) {
+      const base = state.world.base_position;
+      for (const building of state.world.camp_buildings || []) {
+        const rect = {
+          x: base.x + (building.offset?.x || 0),
+          y: base.y + (building.offset?.y || 0),
+          w: building.size?.w || 0,
+          h: building.size?.h || 0
+        };
+        const r = rectToCanvas(rect, fit);
+        ctx.fillStyle = building.color || "#486b9e";
+        ctx.globalAlpha = 0.86;
+        ctx.fillRect(r.x, r.y, r.w, r.h);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function drawCampRects(fit) {
+      state.camps.forEach((camp, index) => {
+        const rect = rectToCanvas(camp.rect, fit);
+        ctx.fillStyle = hexToRgba(camp.style?.fill || "#355d36", 0.46);
+        ctx.strokeStyle = camp.style?.border || "#9fcf86";
+        ctx.lineWidth = currentTab === "camps" ? 3 : 2;
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+        ctx.fillStyle = camp.style?.label || "#f3f8ed";
+        ctx.font = "12px Segoe UI";
+        ctx.fillText(camp.name || camp.id, rect.x + 7, rect.y + 18);
+        if (currentTab === "camps" && index === selectedIndex.camps) {
+          drawRectSelection(rect);
+        }
+      });
+    }
+
+    function drawSpawnZones(fit) {
+      (state.spawns.wild.zones || []).forEach((zone, index) => {
+        const rect = rectToCanvas(zone.rect, fit);
+        ctx.fillStyle = "rgba(212, 154, 69, 0.13)";
+        ctx.strokeStyle = "rgba(212, 154, 69, 0.62)";
+        ctx.setLineDash([5, 4]);
+        ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+        ctx.setLineDash([]);
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        ctx.fillStyle = "#e2bf69";
+        ctx.font = "12px Segoe UI";
+        ctx.fillText(zone.name || zone.id, rect.x + 7, rect.y + 18);
+        if (currentTab === "spawns" && selectedSpawnKind === "wild_zone" && index === selectedSpawnIndex) {
+          drawRectSelection(rect);
+        }
+      });
+    }
+
+    function drawSpawnPoints(fit) {
+      (state.spawns.wild.fixed_points || []).forEach((point, index) => {
+        drawMarker(point.position, fit, "#d49a45", "野");
+        if (currentTab === "spawns" && selectedSpawnKind === "wild_point" && index === selectedSpawnIndex) {
+          drawPointSelection(toCanvas(point.position, fit));
+        }
+      });
+    }
+
+    function drawNestPoints(fit) {
+      (state.spawns.nests.preview_points || []).forEach((point, index) => {
+        drawMarker(point.position, fit, "#b4589c", "巢");
+        if (currentTab === "spawns" && selectedSpawnKind === "nest_point" && index === selectedSpawnIndex) {
+          drawPointSelection(toCanvas(point.position, fit));
+        }
+      });
+    }
+
+    function drawMarker(position, fit, color, label) {
+      const p = toCanvas(position, fit);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#f8f1e8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#f8f1e8";
+      ctx.font = "11px Segoe UI";
+      ctx.fillText(label, p.x + 10, p.y + 4);
+    }
+
+    function drawRectSelection(rect) {
+      ctx.save();
+      ctx.strokeStyle = "#f8f1e8";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+      ctx.setLineDash([]);
+      for (const point of rectHandlePoints(rect)) {
+        ctx.fillStyle = "#f8f1e8";
+        ctx.strokeStyle = "#111815";
+        ctx.lineWidth = 1;
+        ctx.fillRect(point.x - 4, point.y - 4, 8, 8);
+        ctx.strokeRect(point.x - 4, point.y - 4, 8, 8);
+      }
+      ctx.restore();
+    }
+
+    function drawPointSelection(point) {
+      ctx.save();
+      ctx.strokeStyle = "#f8f1e8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, 13, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function hexToRgba(hex, alpha) {
+      const raw = String(hex || "#ffffff").replace("#", "");
+      const full = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
+      const int = Number.parseInt(full, 16);
+      const r = (int >> 16) & 255;
+      const g = (int >> 8) & 255;
+      const b = int & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function beginCanvasDrag(event) {
+      const canvasPoint = canvasPointFromEvent(event);
+      const hit = hitTestMapObject(canvasPoint);
+      if (!hit) {
+        draggingMapObject = null;
+        return;
+      }
+      event.preventDefault();
+      syncSelectionFromHit(hit);
+      const fit = previewTransform(state.world.map_rect, el.canvas.width, el.canvas.height);
+      draggingMapObject = {
+        hit,
+        startCanvasPoint: canvasPoint,
+        startMapPoint: canvasToMap(canvasPoint, fit),
+        startRect: hit.rect ? clone(hit.rect) : null,
+        startPoint: hit.point ? clone(hit.point) : null
+      };
+      el.canvas.style.cursor = cursorForHit(hit);
+      render();
+    }
+
+    function updateCanvasDrag(event) {
+      if (draggingMapObject) {
+        event.preventDefault();
+        applyMapDrag(event);
+        setDirty(true);
+        render();
+        return;
+      }
+      const hit = hitTestMapObject(canvasPointFromEvent(event));
+      el.canvas.style.cursor = hit ? cursorForHit(hit) : "default";
+    }
+
+    function endCanvasDrag(event) {
+      if (!draggingMapObject) {
+        return;
+      }
+      event.preventDefault();
+      draggingMapObject = null;
+      el.canvas.style.cursor = "default";
+      const errors = validateAllData(state);
+      showValidation(errors, errors.length === 0);
+      render();
+    }
+
+    function clampDraggedObjectToMap(object) {
+      if (!object) {
+        return object;
+      }
+      if (object.rect) {
+        clampRectToMap(object.rect);
+      } else if (object.position) {
+        clampPointToMap(object.position);
+      } else if ("w" in object && "h" in object) {
+        clampRectToMap(object);
+      } else if ("x" in object && "y" in object) {
+        clampPointToMap(object);
+      }
+      return object;
+    }
+
+    function canvasPointFromEvent(event) {
+      const rect = el.canvas.getBoundingClientRect();
+      const scaleX = el.canvas.width / rect.width;
+      const scaleY = el.canvas.height / rect.height;
+      return {
+        x: (event.clientX - rect.left) * scaleX,
+        y: (event.clientY - rect.top) * scaleY
+      };
+    }
+
+    function canvasToMap(point, fit) {
+      return {
+        x: (point.x - fit.ox) / fit.scale,
+        y: (point.y - fit.oy) / fit.scale
+      };
+    }
+
+    function hitTestMapObject(canvasPoint) {
+      const map = state.world.map_rect;
+      if (!map || map.w <= 0 || map.h <= 0) {
+        return null;
+      }
+      const fit = previewTransform(map, el.canvas.width, el.canvas.height);
+      if (currentTab === "world") {
+        const baseCanvas = toCanvas(state.world.base_position, fit);
+        if (distance(canvasPoint, baseCanvas) <= DRAG_HIT_RADIUS + 4) {
+          return { type: "base_point", mode: "move", point: state.world.base_position };
+        }
+      }
+      if (currentTab === "camps") {
+        for (let index = state.camps.length - 1; index >= 0; index -= 1) {
+          const camp = state.camps[index];
+          const rect = rectToCanvas(camp.rect, fit);
+          const handle = hitTestRectHandle(canvasPoint, rect);
+          if (handle) {
+            return { type: "camp_rect", mode: handle === "body" ? "move" : "resize", handle, rect: camp.rect, index };
+          }
+        }
+      }
+      if (currentTab === "spawns") {
+        const wildPoints = state.spawns.wild.fixed_points || [];
+        for (let index = wildPoints.length - 1; index >= 0; index -= 1) {
+          const item = wildPoints[index];
+          if (distance(canvasPoint, toCanvas(item.position, fit)) <= DRAG_HIT_RADIUS) {
+            return { type: "wild_point", mode: "move", point: item.position, index };
+          }
+        }
+        const nestPoints = state.spawns.nests.preview_points || [];
+        for (let index = nestPoints.length - 1; index >= 0; index -= 1) {
+          const item = nestPoints[index];
+          if (distance(canvasPoint, toCanvas(item.position, fit)) <= DRAG_HIT_RADIUS) {
+            return { type: "nest_point", mode: "move", point: item.position, index };
+          }
+        }
+        const zones = state.spawns.wild.zones || [];
+        for (let index = zones.length - 1; index >= 0; index -= 1) {
+          const zone = zones[index];
+          const rect = rectToCanvas(zone.rect, fit);
+          const handle = hitTestRectHandle(canvasPoint, rect);
+          if (handle) {
+            return { type: "wild_zone", mode: handle === "body" ? "move" : "resize", handle, rect: zone.rect, index };
+          }
+        }
+      }
+      return null;
+    }
+
+    function hitTestRectHandle(point, rect) {
+      const handles = rectHandlePoints(rect);
+      for (const handle of handles) {
+        if (Math.abs(point.x - handle.x) <= RECT_HANDLE_RADIUS && Math.abs(point.y - handle.y) <= RECT_HANDLE_RADIUS) {
+          return handle.name;
+        }
+      }
+      const nearLeft = Math.abs(point.x - rect.x) <= RECT_HANDLE_RADIUS;
+      const nearRight = Math.abs(point.x - (rect.x + rect.w)) <= RECT_HANDLE_RADIUS;
+      const nearTop = Math.abs(point.y - rect.y) <= RECT_HANDLE_RADIUS;
+      const nearBottom = Math.abs(point.y - (rect.y + rect.h)) <= RECT_HANDLE_RADIUS;
+      if (nearLeft && point.y >= rect.y && point.y <= rect.y + rect.h) {
+        return "w";
+      }
+      if (nearRight && point.y >= rect.y && point.y <= rect.y + rect.h) {
+        return "e";
+      }
+      if (nearTop && point.x >= rect.x && point.x <= rect.x + rect.w) {
+        return "n";
+      }
+      if (nearBottom && point.x >= rect.x && point.x <= rect.x + rect.w) {
+        return "s";
+      }
+      if (point.x >= rect.x && point.x <= rect.x + rect.w && point.y >= rect.y && point.y <= rect.y + rect.h) {
+        return "body";
+      }
+      return "";
+    }
+
+    function rectHandlePoints(rect) {
+      const midX = rect.x + rect.w / 2;
+      const midY = rect.y + rect.h / 2;
+      return [
+        { name: "nw", x: rect.x, y: rect.y },
+        { name: "n", x: midX, y: rect.y },
+        { name: "ne", x: rect.x + rect.w, y: rect.y },
+        { name: "e", x: rect.x + rect.w, y: midY },
+        { name: "se", x: rect.x + rect.w, y: rect.y + rect.h },
+        { name: "s", x: midX, y: rect.y + rect.h },
+        { name: "sw", x: rect.x, y: rect.y + rect.h },
+        { name: "w", x: rect.x, y: midY }
+      ];
+    }
+
+    function applyMapDrag(event) {
+      const fit = previewTransform(state.world.map_rect, el.canvas.width, el.canvas.height);
+      const mapPoint = canvasToMap(canvasPointFromEvent(event), fit);
+      const dx = mapPoint.x - draggingMapObject.startMapPoint.x;
+      const dy = mapPoint.y - draggingMapObject.startMapPoint.y;
+      const hit = draggingMapObject.hit;
+      if (hit.mode === "resize") {
+        applyRectResize(hit.rect, draggingMapObject.startRect, dx, dy, hit.handle);
+      } else if (hit.rect) {
+        applyRectMove(hit.rect, draggingMapObject.startRect, dx, dy);
+      } else if (hit.point) {
+        applyPointMove(hit.point, draggingMapObject.startPoint, dx, dy);
+      }
+    }
+
+    function applyRectMove(rect, startRect, dx, dy) {
+      rect.x = roundMapValue(startRect.x + dx);
+      rect.y = roundMapValue(startRect.y + dy);
+      rect.w = roundMapValue(startRect.w);
+      rect.h = roundMapValue(startRect.h);
+      clampRectToMap(rect);
+    }
+
+    function applyRectResize(rect, startRect, dx, dy, handle) {
+      let left = startRect.x;
+      let right = startRect.x + startRect.w;
+      let top = startRect.y;
+      let bottom = startRect.y + startRect.h;
+      if (handle.includes("w")) {
+        left += dx;
+      }
+      if (handle.includes("e")) {
+        right += dx;
+      }
+      if (handle.includes("n")) {
+        top += dy;
+      }
+      if (handle.includes("s")) {
+        bottom += dy;
+      }
+      if (right - left < MIN_DRAG_RECT_SIZE) {
+        if (handle.includes("w")) {
+          left = right - MIN_DRAG_RECT_SIZE;
+        } else {
+          right = left + MIN_DRAG_RECT_SIZE;
+        }
+      }
+      if (bottom - top < MIN_DRAG_RECT_SIZE) {
+        if (handle.includes("n")) {
+          top = bottom - MIN_DRAG_RECT_SIZE;
+        } else {
+          bottom = top + MIN_DRAG_RECT_SIZE;
+        }
+      }
+      rect.x = roundMapValue(left);
+      rect.y = roundMapValue(top);
+      rect.w = roundMapValue(right - left);
+      rect.h = roundMapValue(bottom - top);
+      clampRectToMap(rect);
+    }
+
+    function applyPointMove(point, startPoint, dx, dy) {
+      point.x = roundMapValue(startPoint.x + dx);
+      point.y = roundMapValue(startPoint.y + dy);
+      clampPointToMap(point);
+    }
+
+    function syncSelectionFromHit(hit) {
+      if (hit.type === "camp_rect") {
+        selectedIndex.camps = hit.index;
+      } else if (hit.type === "wild_zone" || hit.type === "wild_point" || hit.type === "nest_point") {
+        selectedSpawnKind = hit.type;
+        selectedSpawnIndex = hit.index;
+      }
+    }
+
+    function clampPointToMap(point) {
+      const map = state.world.map_rect;
+      point.x = roundMapValue(clamp(point.x, map.x, map.x + map.w));
+      point.y = roundMapValue(clamp(point.y, map.y, map.y + map.h));
+    }
+
+    function clampRectToMap(rect) {
+      const map = state.world.map_rect;
+      rect.w = roundMapValue(Math.max(MIN_DRAG_RECT_SIZE, Math.min(rect.w, map.w)));
+      rect.h = roundMapValue(Math.max(MIN_DRAG_RECT_SIZE, Math.min(rect.h, map.h)));
+      rect.x = roundMapValue(clamp(rect.x, map.x, map.x + map.w - rect.w));
+      rect.y = roundMapValue(clamp(rect.y, map.y, map.y + map.h - rect.h));
+    }
+
+    function cursorForHit(hit) {
+      if (!hit) {
+        return "default";
+      }
+      if (hit.mode === "move") {
+        return "move";
+      }
+      const cursors = {
+        n: "ns-resize",
+        s: "ns-resize",
+        e: "ew-resize",
+        w: "ew-resize",
+        ne: "nesw-resize",
+        sw: "nesw-resize",
+        nw: "nwse-resize",
+        se: "nwse-resize"
+      };
+      return cursors[hit.handle] || "default";
+    }
+
+    function distance(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function roundMapValue(value) {
+      return Math.round(value);
+    }
+
+    function runSelfCheck() {
+      const errors = [];
+      const checks = [
+        ["默认数据可以通过校验", () => validateAllData(clone(DEFAULT_DATA)).length === 0],
+        ["能抓到缺失的怪物引用", () => {
+          const broken = clone(DEFAULT_DATA);
+          broken.camps[0].monster_template_id = "missing";
+          return validateAllData(broken).some((error) => error.includes("不存在"));
+        }],
+        ["能抓到重复 ID", () => {
+          const broken = clone(DEFAULT_DATA);
+          broken.heroes[1].id = broken.heroes[0].id;
+          return validateAllData(broken).some((error) => error.includes("重复"));
+        }],
+        ["能抓到地图外的点", () => {
+          const broken = clone(DEFAULT_DATA);
+          broken.spawns.nests.preview_points[0].position.x = -999;
+          return validateAllData(broken).some((error) => error.includes("地图边界"));
+        }],
+        ["能抓到错误矩形", () => {
+          const broken = clone(DEFAULT_DATA);
+          broken.camps[0].rect.w = 0;
+          return validateAllData(broken).some((error) => error.includes("宽高"));
+        }]
+      ];
+      checks.forEach(([label, fn]) => {
+        try {
+          if (!fn()) {
+            errors.push(`自检失败：${label}。`);
+          }
+        } catch (error) {
+          errors.push(`自检错误：${label}：${error.message}`);
+        }
+      });
+      showValidation(errors, errors.length === 0);
+    }
+
+    el.importBtn.addEventListener("click", () => el.fileInput.click());
+    el.fileInput.addEventListener("change", () => {
+      if (el.fileInput.files.length) {
+        importFiles(el.fileInput.files);
+      }
+      el.fileInput.value = "";
+    });
+    el.exportCurrentBtn.addEventListener("click", exportCurrent);
+    el.exportAllBtn.addEventListener("click", exportAll);
+    el.chooseDataDirBtn.addEventListener("click", chooseDataDirectory);
+    el.writeCurrentBtn.addEventListener("click", writeCurrentToDataDirectory);
+    el.writeAllBtn.addEventListener("click", writeAllToDataDirectory);
+    el.validateBtn.addEventListener("click", () => {
+      const errors = validateAllData(state);
+      showValidation(errors, errors.length === 0);
+    });
+    el.runSelfCheckBtn.addEventListener("click", runSelfCheck);
+    el.canvas.addEventListener("mousedown", beginCanvasDrag);
+    el.canvas.addEventListener("mousemove", updateCanvasDrag);
+    window.addEventListener("mouseup", endCanvasDrag);
+
+    window.dataEditor = {
+      get state() { return state; },
+      validateAllData,
+      validateData,
+      validateIdsUnique,
+      validateUniqueIds,
+      validateMonsterReferences,
+      validatePositiveNumber,
+      validateRect,
+      validatePointInMap,
+      validateCamps,
+      validateSpawns,
+      isPointInsideMap,
+      importJson,
+      exportCurrent,
+      exportAll,
+      chooseDataDirectory,
+      ensureDataDirectoryHandle,
+      writeCurrentToDataDirectory,
+      writeAllToDataDirectory,
+      writeJsonFileToDirectory,
+      drawMapPreview,
+      beginCanvasDrag,
+      updateCanvasDrag,
+      endCanvasDrag,
+      canvasPointFromEvent,
+      canvasToMap,
+      hitTestMapObject,
+      hitTestRectHandle,
+      applyMapDrag,
+      applyRectMove,
+      applyRectResize,
+      applyPointMove,
+      syncSelectionFromHit,
+      clampDraggedObjectToMap,
+      runSelfCheck
+    };
+
+    render();
+    showValidation(validateAllData(state), true);
+  </script>
+</body>
+</html>
